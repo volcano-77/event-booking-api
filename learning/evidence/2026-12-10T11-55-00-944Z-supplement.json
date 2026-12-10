@@ -1,0 +1,300 @@
+{
+  "runId": "2026-12-10T11-55-00-944Z-supplement",
+  "startedAt": "2026-12-10T11:55:00.944Z",
+  "executor": "Codex / AI-assisted actual execution",
+  "environment": {
+    "platform": "win32",
+    "node": "v24.12.0",
+    "baseUrl": "http://localhost:3000",
+    "mysqlPort": 13306,
+    "isolatedCopy": true,
+    "mysql": "8.0.42",
+    "database": "event_booking_training",
+    "browser": "Chrome/158.0.8127.38",
+    "contractSource": "Swagger UI initialization JSON, matched against the copied OpenAPI file"
+  },
+  "files": {
+    "public/app.js": "327b369005db1b8005a41cfaa70e6d0bc49d122f75afdf7060fda6ef16967cfd",
+    "public/index.html": "d14cade5a17997afe853f85699acfd10882a38411038bad4cd81a89a1b77f08f",
+    "public/styles.css": "c57170bd7f4041ee8be8d9f1bd36d7ec62992d7010c03c6cf9c50031ee3d4620",
+    "docs/openapi.yaml": "7b9405a726363d978d6faa851d36ba905e98edc0e0f05b2d02009225bcbb256c",
+    "src/routes/event.routes.js": "0ae9771dcb2c7f20ca8e9de1a4c0dd3206c645ee6851006e787f10d483c20b47",
+    "src/routes/booking.routes.js": "7801376e322f43e4ad4056cf2cd16ae5c658d7e999a34ddf00f7d61cb90c5c3f",
+    "src/db/schema.sql": "9677f267fc708ada698887812b1007e200740b3620d5da12b66c3b0680f64ae7",
+    "scripts/training.js": "54dbc68df2902159bbcccaa15021ed9a3757cded9bee21f6aa0c4d02fe3ec9fa"
+  },
+  "cases": [
+    {
+      "id": "TC-UI-001",
+      "name": "登录态刷新与退出",
+      "startedAt": "2026-12-10T11:55:02.171Z",
+      "observations": [
+        {
+          "registration": {
+            "method": "POST",
+            "path": "/api/auth/register",
+            "status": 201
+          },
+          "wrongLogin": {
+            "method": "POST",
+            "path": "/api/auth/login",
+            "status": 401
+          },
+          "afterReload": "你还没有预约记录。 查看活动",
+          "afterLogout": "请使用普通用户账号登录后查看预约。",
+          "privateNavigationVisibleAfterLogout": false
+        }
+      ],
+      "status": "Pass",
+      "endedAt": "2026-12-10T11:55:03.578Z"
+    },
+    {
+      "id": "TC-UI-002",
+      "name": "两个页面同时看到最后一个名额",
+      "startedAt": "2026-12-10T11:55:03.578Z",
+      "observations": [
+        {
+          "eventId": "11",
+          "firstBooking": {
+            "method": "POST",
+            "path": "/api/events/11/book",
+            "status": 201
+          },
+          "staleBooking": {
+            "method": "POST",
+            "path": "/api/events/11/book",
+            "status": 409
+          },
+          "notice": "活动名额已满。HTTP 409 · EVENT_FULL",
+          "uiFacts": "容量1\n    有效预约1\n    剩余名额0",
+          "sqlWhenFull": [
+            {
+              "id": "8",
+              "user_id": "3",
+              "status": "ACTIVE"
+            }
+          ]
+        },
+        {
+          "cancellation": {
+            "method": "DELETE",
+            "path": "/api/events/11/book",
+            "status": 200
+          },
+          "rebooking": {
+            "method": "POST",
+            "path": "/api/events/11/book",
+            "status": 200
+          },
+          "sqlAfterRebooking": [
+            {
+              "id": "8",
+              "user_id": "3",
+              "status": "ACTIVE"
+            }
+          ]
+        }
+      ],
+      "status": "Pass",
+      "endedAt": "2026-12-10T11:55:04.658Z"
+    },
+    {
+      "id": "TC-UI-003",
+      "name": "主办方取消与确认关闭",
+      "startedAt": "2026-12-10T11:55:04.658Z",
+      "observations": [
+        {
+          "eventId": "12",
+          "created": {
+            "method": "POST",
+            "path": "/api/events",
+            "status": 201
+          },
+          "updated": {
+            "method": "PUT",
+            "path": "/api/events/12",
+            "status": 200
+          },
+          "roster": {
+            "method": "GET",
+            "path": "/api/events/12/bookings",
+            "status": 200
+          },
+          "declined": {
+            "patchCount": 0,
+            "sqlEvent": {
+              "id": "12",
+              "organizer_id": "1",
+              "title": "关闭确认 1796903700944 已编辑",
+              "capacity": 1,
+              "status": "OPEN",
+              "description": ""
+            }
+          },
+          "accepted": {
+            "request": {
+              "method": "PATCH",
+              "path": "/api/events/12/close",
+              "status": 200
+            },
+            "sqlEvent": {
+              "id": "12",
+              "organizer_id": "1",
+              "title": "关闭确认 1796903700944 已编辑",
+              "capacity": 1,
+              "status": "CLOSED",
+              "description": ""
+            },
+            "sqlBookings": [
+              {
+                "id": "9",
+                "user_id": "3",
+                "status": "ACTIVE"
+              }
+            ]
+          }
+        }
+      ],
+      "status": "Pass",
+      "endedAt": "2026-12-10T11:55:05.589Z"
+    },
+    {
+      "id": "TC-API-001",
+      "name": "PUT 省略 description",
+      "startedAt": "2026-12-10T11:55:05.589Z",
+      "observations": [
+        {
+          "eventId": "13",
+          "sentFields": [
+            "title",
+            "capacity",
+            "start_time"
+          ],
+          "status": 200,
+          "responseDescription": "",
+          "before": {
+            "id": "13",
+            "organizer_id": "1",
+            "title": "PUT 可选字段 1796903700944",
+            "capacity": 2,
+            "status": "OPEN",
+            "description": "待保留或覆盖的说明"
+          },
+          "after": {
+            "id": "13",
+            "organizer_id": "1",
+            "title": "PUT 可选字段 1796903700944 已改",
+            "capacity": 3,
+            "status": "OPEN",
+            "description": ""
+          }
+        }
+      ],
+      "status": "Pass",
+      "endedAt": "2026-12-10T11:55:05.605Z"
+    },
+    {
+      "id": "TC-API-002",
+      "name": "真实时钟越过活动开始时间",
+      "startedAt": "2026-12-10T11:55:05.605Z",
+      "observations": [
+        {
+          "eventId": "14",
+          "starts": "2026-12-10T11:55:09.406Z",
+          "requestAfterStart": "2026-12-10T11:55:09.590Z",
+          "beforeStartStatus": 201,
+          "afterStartStatus": 409,
+          "conflict": "EVENT_STARTED",
+          "cancellationStatus": 200,
+          "apiEventStatus": "OPEN",
+          "activeCount": 0,
+          "sql": [
+            {
+              "id": "10",
+              "user_id": "3",
+              "status": "CANCELLED"
+            }
+          ]
+        }
+      ],
+      "status": "Pass",
+      "endedAt": "2026-12-10T11:55:09.611Z"
+    },
+    {
+      "id": "TC-DOC-001",
+      "name": "预约列表响应结构的 OpenAPI 定义",
+      "startedAt": "2026-12-10T11:55:09.621Z",
+      "observations": [
+        {
+          "eventId": "15",
+          "findings": [
+            {
+              "operation": "GET /api/bookings/me",
+              "httpStatus": 200,
+              "response": {
+                "bookings": [
+                  {
+                    "id": "11",
+                    "event_id": "15",
+                    "title": "预约并读取 1796903700944",
+                    "status": "ACTIVE",
+                    "created_at": "2026-12-10T11:55:09.631Z",
+                    "updated_at": "2026-12-10T11:55:09.631Z"
+                  }
+                ]
+              },
+              "topLevelIsArray": false,
+              "documentedDescription": "Array of own bookings",
+              "hasJsonSchema": false
+            },
+            {
+              "operation": "GET /api/events/{id}/bookings",
+              "httpStatus": 200,
+              "response": {
+                "bookings": [
+                  {
+                    "id": "11",
+                    "event_id": "15",
+                    "user_id": "3",
+                    "username": "user_a",
+                    "status": "ACTIVE",
+                    "created_at": "2026-12-10T11:55:09.631Z",
+                    "updated_at": "2026-12-10T11:55:09.631Z"
+                  }
+                ]
+              },
+              "topLevelIsArray": false,
+              "documentedDescription": "Array of event bookings",
+              "hasJsonSchema": false
+            }
+          ]
+        }
+      ],
+      "status": "Fail",
+      "message": "Booking-list 200 responses have a bookings object wrapper but neither defines a JSON schema",
+      "endedAt": "2026-12-10T11:55:09.641Z"
+    },
+    {
+      "id": "TC-DOC-002",
+      "name": "注册超限的 413 是否写入接口约定",
+      "startedAt": "2026-12-10T11:55:09.641Z",
+      "observations": [
+        {
+          "requestBodyBytes": 33128,
+          "httpStatus": 413,
+          "errorCode": "BODY_TOO_LARGE",
+          "sqlCreatedUsers": 0,
+          "documentedStatusCodes": [
+            "201",
+            "400",
+            "409"
+          ]
+        }
+      ],
+      "status": "Fail",
+      "message": "Register returns BODY_TOO_LARGE / 413 but OpenAPI omits 413",
+      "endedAt": "2026-12-10T11:55:09.644Z"
+    }
+  ],
+  "endedAt": "2026-12-10T11:55:09.646Z"
+}

@@ -1,0 +1,172 @@
+{
+  "runId": "2026-12-10T12-08-58-434Z-openapi-retest",
+  "startedAt": "2026-12-10T12:08:58.434Z",
+  "executor": "Codex",
+  "environment": {
+    "isolated": true,
+    "platform": "win32",
+    "node": "v24.12.0",
+    "baseUrl": "http://localhost:3000",
+    "mysql": "8.0.42",
+    "schemaValidator": "Ajv 6.15.0"
+  },
+  "results": {
+    "BUG-004": {
+      "status": "Pass",
+      "eventId": "3",
+      "checks": [
+        {
+          "route": "/api/bookings/me",
+          "stage": "empty",
+          "http": 200,
+          "schemaRef": "#/components/schemas/PersonalBooking",
+          "response": {
+            "bookings": []
+          },
+          "schemaMatches": true
+        },
+        {
+          "route": "/api/events/{id}/bookings",
+          "stage": "empty",
+          "http": 200,
+          "schemaRef": "#/components/schemas/Booking",
+          "response": {
+            "bookings": []
+          },
+          "schemaMatches": true
+        },
+        {
+          "route": "/api/bookings/me",
+          "stage": "active",
+          "http": 200,
+          "schemaRef": "#/components/schemas/PersonalBooking",
+          "response": {
+            "bookings": [
+              {
+                "id": "2",
+                "event_id": "3",
+                "title": "OpenAPI retest 1796904538434",
+                "status": "ACTIVE",
+                "created_at": "2026-12-10T12:08:59.349Z",
+                "updated_at": "2026-12-10T12:08:59.349Z"
+              }
+            ]
+          },
+          "schemaMatches": true
+        },
+        {
+          "route": "/api/events/{id}/bookings",
+          "stage": "active",
+          "http": 200,
+          "schemaRef": "#/components/schemas/Booking",
+          "response": {
+            "bookings": [
+              {
+                "id": "2",
+                "event_id": "3",
+                "user_id": "3",
+                "username": "user_a",
+                "status": "ACTIVE",
+                "created_at": "2026-12-10T12:08:59.349Z",
+                "updated_at": "2026-12-10T12:08:59.349Z"
+              }
+            ]
+          },
+          "schemaMatches": true
+        },
+        {
+          "route": "/api/bookings/me",
+          "stage": "cancelled",
+          "http": 200,
+          "schemaRef": "#/components/schemas/PersonalBooking",
+          "response": {
+            "bookings": [
+              {
+                "id": "2",
+                "event_id": "3",
+                "title": "OpenAPI retest 1796904538434",
+                "status": "CANCELLED",
+                "created_at": "2026-12-10T12:08:59.349Z",
+                "updated_at": "2026-12-10T12:08:59.368Z"
+              }
+            ]
+          },
+          "schemaMatches": true
+        },
+        {
+          "route": "/api/events/{id}/bookings",
+          "stage": "cancelled",
+          "http": 200,
+          "schemaRef": "#/components/schemas/Booking",
+          "response": {
+            "bookings": [
+              {
+                "id": "2",
+                "event_id": "3",
+                "user_id": "3",
+                "username": "user_a",
+                "status": "CANCELLED",
+                "created_at": "2026-12-10T12:08:59.349Z",
+                "updated_at": "2026-12-10T12:08:59.368Z"
+              }
+            ]
+          },
+          "schemaMatches": true
+        },
+        {
+          "route": "/api/events/{id}/bookings",
+          "stage": "non-owner",
+          "http": 403,
+          "error": "NOT_EVENT_OWNER"
+        }
+      ]
+    },
+    "BUG-005": {
+      "status": "Pass",
+      "checks": [
+        {
+          "scenario": "limit",
+          "bytes": 32768,
+          "http": 201,
+          "affectedUserRows": 1
+        },
+        {
+          "scenario": "over",
+          "bytes": 32769,
+          "http": 413,
+          "affectedUserRows": 0,
+          "error": {
+            "code": "BODY_TOO_LARGE",
+            "message": "Request body is too large"
+          },
+          "schemaRef": "#/components/schemas/Error",
+          "documentedExample": {
+            "error": {
+              "code": "BODY_TOO_LARGE",
+              "message": "Request body is too large"
+            }
+          },
+          "schemaMatches": true
+        },
+        {
+          "scenario": "invalid",
+          "bytes": 87,
+          "http": 400,
+          "affectedUserRows": 0,
+          "error": {
+            "code": "MISSING_FIELD",
+            "message": "Missing field: password"
+          }
+        }
+      ]
+    }
+  },
+  "openApi": {
+    "source": "Swagger UI initialization matched against docs/openapi.yaml",
+    "sha256": "ed308af02de335a3c8c0fb0ab0878dc3da37a53f01f617d4abf61b00933d14fc",
+    "swaggerHttpStatus": 200,
+    "version": "3.0.3"
+  },
+  "status": "Pass",
+  "endedAt": "2026-12-10T12:08:59.647Z"
+}

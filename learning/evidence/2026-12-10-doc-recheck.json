@@ -1,0 +1,39 @@
+{
+  "startedAt": "2026-12-10T11:59:20.478Z",
+  "executor": "Codex",
+  "environment": "Same isolated QA copy, separate authenticated requests",
+  "BUG-004": {
+    "own": {
+      "httpStatus": 200,
+      "topLevelKeys": [
+        "bookings"
+      ],
+      "listLength": 10
+    },
+    "roster": {
+      "httpStatus": 200,
+      "topLevelKeys": [
+        "bookings"
+      ],
+      "listLength": 1
+    },
+    "hasJsonSchema": [
+      false,
+      false
+    ],
+    "reproduced": true
+  },
+  "BUG-005": {
+    "requestBodyBytes": 33130,
+    "httpStatus": 413,
+    "errorCode": "BODY_TOO_LARGE",
+    "createdUsers": 0,
+    "documentedStatusCodes": [
+      "201",
+      "400",
+      "409"
+    ],
+    "reproduced": true
+  },
+  "endedAt": "2026-12-10T11:59:21.063Z"
+}

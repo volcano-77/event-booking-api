@@ -1,19 +1,54 @@
 # 活动预约 API 测试
 
-活动预约 API 与测试项目，包含 11 个 REST API、MySQL 三表、Postman/Newman 自动化、SQL 验证及有限并发检查。仓库提供可执行测试资产、脱敏证据、缺陷记录和结果边界。
+活动预约实训项目。普通用户可注册、登录、浏览活动、预约、取消、重新预约和查看自己的预约记录。主办方可创建、编辑和关闭自己的活动，并查看预约名单。业务前端调用真实 API，显示活动状态、容量、有效预约人数和剩余名额。项目包含 11 个业务接口、MySQL 三张表、Postman/Newman 自动化及 SQL 验证。
 
-## 当前状态
+从 [学习资料入口](learning/README.md) 可按顺序阅读业务手册、测试用例与证据、初级岗位面试题和简历表述建议。
 
-| 层次 | 内容 | 状态 |
+## 个人实训环境
+
+在项目目录运行 `npm run training`。需要 Node.js、已安装的项目依赖和 MySQL Server 8.0。首次缺少项目依赖时运行 `npm ci --include=dev`。启动器默认查找 Windows 的 MySQL Server 8.0 安装目录，其他位置可通过 `MYSQL_BIN` 指向对应的 `bin` 目录。
+
+| 工具 | 入口 |
+| --- | --- |
+| 业务前端 | http://localhost:3000/ |
+| Swagger | http://localhost:3000/api/docs/ |
+| Postman | 导入 `postman/Event-Booking-API.postman_collection.json` 和启动后生成的 `.runtime/training/training.postman_environment.local.json`，选择 `Event Booking - 个人实训` 环境 |
+| MySQL | 连接 `127.0.0.1:13306` 下的 `event_booking_training`。只读用户为 `training_reader`，密码见 `.runtime/training/mysql-connection.json` |
+
+四个预置账号共用一份本地生成的练习密码。启动后，在 `.runtime/training/training.postman_environment.local.json` 中查看 `userPassword` 的值。
+
+| 角色 | 邮箱 | 初始数据 |
 | --- | --- | --- |
-| 系统已实现 | 注册/登录、JWT、User/Organizer、活动归属、容量、预约/取消/重约、OPEN/CLOSED、OpenAPI | 已实现 |
-| 自动化已验证 | 2026-10-09 完整回归：143 请求、418 断言，0 失败、0 跳过 | 有真实证据 |
-| 补充已验证 | 24 项检查（含 1 项数据准备、15 项并发轮次、7 项 DB、1 项已开始场景）；3 项缺陷回归；13 组 SQL 观察 | 有真实证据 |
-| 缺陷闭环 | 人数类型、UTC 时间戳、OpenAPI YAML 三个问题 | 已复现、修复、回归 |
-| 手工材料 | 保留原 63 条手工用例，多组输入不能由单次自动化代替 | Not Run（未逐条人工执行） |
-| 未验证范围 | 生产压测、长稳、多实例、数据库故障注入、全面渗透、Postman GUI 人工执行 | 未执行 |
+| 普通用户 A | `user_a@example.test` | 可从空预约记录开始 |
+| 普通用户 B | `user_b@example.test` | 已预约「周末志愿者说明会」 |
+| 主办方 A | `organizer_a@example.test` | 拥有容量为 1 的「接口测试工作坊」 |
+| 主办方 B | `organizer_b@example.test` | 拥有「周末志愿者说明会」 |
 
-完整过程见 [实际测试报告](reports/test-summary-2026-10-09.md)。2026-10-11 在新隔离实例复核同一范围：143 请求、418 断言、24 项补充检查、3 项缺陷回归和 13 组 SQL 观察，结果见[本轮证据](evidence/runs/2026-10-11T01-25-31-505Z-c17380/manifest.json)。首轮失败证据保留，不宣称系统不存在其他问题，也不将负向预期响应当作 Bug。
+- **停止**：在启动终端按 `Ctrl+C`。再次执行 `npm run training` 会继续使用已有数据。
+- **重置**：先停止，再运行 `npm run training:reset`。它会启动一套全新预置数据，旧数据目录保留在 `.runtime/training/`。练习账号和 MySQL 查询使用新生成配置中的密码。
+- 前端、Swagger、Postman 与 MySQL 查询使用同一套数据。用 Postman 运行整个集合会创建额外的用户和活动。
+- 实训入口和 MySQL 均只在本机回环地址监听。端口 `3000` 或 `13306` 已被占用时启动会退出，原服务继续运行。运行文件、连接配置和数据位于 Git 已忽略的 `.runtime/training/` 下。
+
+## 最新测试结果
+
+| 范围 | 2026-12-10 实际结果 | 证据 |
+| --- | --- | --- |
+| Newman 完整回归 | 143 个请求、418 条断言，0 失败、0 跳过 | [回归清单](evidence/runs/2026-12-10T12-07-44-795Z-43d070/manifest.json) |
+| 补充检查 | 24 项通过，覆盖数据准备、有限并发、数据库和已开始活动。3 项历史缺陷回归及 OpenAPI 响应对象审查通过，SQL 模板返回 13 组结果 | [并发与数据库](evidence/runs/2026-12-10T12-07-44-795Z-43d070/concurrency-db.json) · [历史缺陷回归](evidence/runs/2026-12-10T12-07-44-795Z-43d070/regression-probe.json) · [SQL 观察](evidence/runs/2026-12-10T12-07-44-795Z-43d070/sql-templates.json) |
+| 浏览器和接口补测 | 7 条中有 5 条通过，2 条记录为接口文档缺陷。修复后这两项均通过定向复测 | [修复前结果](learning/05-execution-and-defects.md) · [修复后复测](learning/06-openapi-retest.md) |
+| 实训环境 | 隔离副本通过新建、旧配置迁移和重置验证。四个预置账号可登录，前端、Swagger、Postman 配置和 MySQL 数据一致 | [实训最终检查](learning/evidence/2026-12-10-training-final-check.json) |
+
+原 63 条手工用例仍标为 `Not Run`，因为尚未逐条人工执行。并发结果来自本地单实例的有限场景。生产压力与长稳、多实例、数据库故障注入和全面安全测试均未执行。 [历史测试报告](reports/test-summary-2026-10-09.md) · [证据索引](evidence/README.md)
+
+## 五项历史缺陷
+
+| 缺陷 | 问题 | 状态 |
+| --- | --- | --- |
+| [BUG-001](bug-reports/BUG-001-active-count-type.md) | 活动有效预约人数曾以字符串返回，与整数约定不符 | 已修复，回归通过 |
+| [BUG-002](bug-reports/BUG-002-utc-timestamps.md) | MySQL 会话时区与驱动时区不一致，导致时间戳偏移 | 已修复，回归通过 |
+| [BUG-003](bug-reports/BUG-003-openapi-yaml.md) | OpenAPI 的 YAML 响应说明被解析出多余字段 | 已修复，回归通过 |
+| [BUG-004](learning/05-execution-and-defects.md) | 个人预约列表和主办方预约名单缺少 `200` 响应结构 | 已修复，空列表、有效预约和已取消预约均复测通过 |
+| [BUG-005](learning/05-execution-and-defects.md) | 注册接口文档遗漏请求体超限的 `413 BODY_TOO_LARGE` | 已修复，32,768 字节返回 `201`，32,769 字节返回 `413` 且无用户写入 |
 
 ## 一键复现
 
@@ -62,7 +97,7 @@ Organizer 发布有限名额的活动，User 浏览、预约、取消；取消�
 | GET | /api/bookings/me | User | 查看自己的 ACTIVE/CANCELLED |
 | GET | /api/events/:id/bookings | 活动所属 Organizer | 查看该活动预约 |
 
-所有受保护接口使用 `Authorization: Bearer <token>`。JWT 验签后从数据库获取当前角色；伪造 role 字段不能变成 Organizer。没有前端、支付、邮件或生产部署功能。
+所有受保护接口使用 `Authorization: Bearer <token>`。JWT 验签后从数据库获取当前角色。个人实训入口在同一地址提供业务前端和这组 API。
 
 ## 数据与容量设计
 
@@ -80,6 +115,7 @@ Organizer 发布有限名额的活动，User 浏览、预约、取消；取消�
 
 | 入口 | 内容 |
 | --- | --- |
+| [学习资料入口](learning/README.md) | 业务学习、测试覆盖、面试和简历建议 |
 | [测试计划](docs/test-plan.md) | 依据、范围、方法、数据、入口/出口、暂停条件 |
 | [手工用例](test-cases/api-test-cases.md) | 原 63 条用例，保留编号与 Not Run |
 | [自动化目录](test-cases/automated-cases.md) | 117 条扩展请求的输入场景与预期，另有原 26 条请求 |
@@ -88,14 +124,17 @@ Organizer 发布有限名额的活动，User 浏览、预约、取消；取消�
 | [Newman](scripts/newman/README.md) | 隔离/独立运行、脱敏输出 |
 | [SQL](sql-validation/README.md) | 只读模板及自动验证 |
 | [实际证据](evidence/README.md) | 首轮失败、独立复现、完整回归索引 |
-| [真实缺陷](bug-reports/README.md) | 三个已关闭问题及回归链接 |
-| [测试报告](reports/test-summary-2026-10-09.md) | 实际范围、统计、未执行项、修改清单 |
+| [历史缺陷](bug-reports/README.md) | BUG-001 至 BUG-003 的修复与回归 |
+| [OpenAPI 复测报告](learning/06-openapi-retest.md) | BUG-004 和 BUG-005 的修复与验证 |
+| [早期测试报告](reports/test-summary-2026-10-09.md) | 建设阶段的范围、指标和未执行项 |
 | [项目导览](docs/project-guide.md) | 验证路径、关键检查点与代码入口 |
 
 ## 命令
 
 | 命令 | 行为 |
 | --- | --- |
+| npm run training | 启动业务前端与可复用实训数据库 |
+| npm run training:reset | 停止当前实训后运行，生成全新的预置实训数据 |
 | npm run test:collection | 更新扩展 Collection 与自动化目录，不发送请求 |
 | npm run test:local | 新隔离实例中执行完整测试 |
 | npm run test:local -- --probe | 新隔离实例中执行三个针对性缺陷检查 |
@@ -114,4 +153,6 @@ Node.js、Express、mysql2/MySQL 8、bcrypt、jsonwebtoken、OpenAPI、Postman/N
 
 .env、node_modules、.runtime、日志和本地环境导出被 Git 忽略。测试运行不自动 git add/commit/push。报告不存密码、JWT、数据库 dump；共享前仍应人工审查。初始化的数据目录可能较大，清理是独立删除操作，不自动执行。
 
-部分开发与测试资产使用 AI 工具辅助完成，验证结果与限制以仓库记录为准。
+## AI 辅助贡献说明
+
+项目开发和测试材料使用了 AI 工具协助。2026-12-10 的补测、自动化回归和定向复测由 Codex 执行，结果与范围以仓库证据为准。个人实操和个人贡献以本人实际操作的记录为准。 [执行记录](learning/05-execution-and-defects.md) · [贡献表述建议](learning/03-resume.md)

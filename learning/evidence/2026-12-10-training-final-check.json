@@ -1,0 +1,119 @@
+{
+  "executor": "Codex",
+  "trainingLauncherSha256": "2139e360e2c6182909e63c95851028a26ed9d7170c3bbb3ec1c11f3c2d2c407e",
+  "environment": {
+    "isolated": true,
+    "node": "v24.12.0",
+    "mysql": "8.0.42"
+  },
+  "steps": [
+    {
+      "stage": "fresh",
+      "startedAt": "2026-12-10T12:21:36.601Z",
+      "status": "Pass",
+      "seedCounts": {
+        "users": 4,
+        "events": 2,
+        "bookings": 1
+      },
+      "roles": [
+        {
+          "account": "user_a",
+          "role": "user",
+          "http": 200
+        },
+        {
+          "account": "user_b",
+          "role": "user",
+          "http": 200
+        },
+        {
+          "account": "organizer_a",
+          "role": "organizer",
+          "http": 200
+        },
+        {
+          "account": "organizer_b",
+          "role": "organizer",
+          "http": 200
+        }
+      ],
+      "webAndSwagger": "Pass",
+      "localCredentialMatchesRuntime": true,
+      "endedAt": "2026-12-10T12:21:37.859Z"
+    },
+    {
+      "stage": "legacy-migration",
+      "startedAt": "2026-12-10T12:22:50.356Z",
+      "status": "Pass",
+      "seedCounts": {
+        "users": 4,
+        "events": 3,
+        "bookings": 1
+      },
+      "roles": [
+        {
+          "account": "user_a",
+          "role": "user",
+          "http": 200
+        },
+        {
+          "account": "user_b",
+          "role": "user",
+          "http": 200
+        },
+        {
+          "account": "organizer_a",
+          "role": "organizer",
+          "http": 200
+        },
+        {
+          "account": "organizer_b",
+          "role": "organizer",
+          "http": 200
+        }
+      ],
+      "webAndSwagger": "Pass",
+      "localCredentialMatchesRuntime": true,
+      "retainedPriorLoginAndEvent": true,
+      "endedAt": "2026-12-10T12:22:51.508Z"
+    },
+    {
+      "stage": "reset",
+      "startedAt": "2026-12-10T12:24:21.107Z",
+      "status": "Pass",
+      "seedCounts": {
+        "users": 4,
+        "events": 2,
+        "bookings": 1
+      },
+      "roles": [
+        {
+          "account": "user_a",
+          "role": "user",
+          "http": 200
+        },
+        {
+          "account": "user_b",
+          "role": "user",
+          "http": 200
+        },
+        {
+          "account": "organizer_a",
+          "role": "organizer",
+          "http": 200
+        },
+        {
+          "account": "organizer_b",
+          "role": "organizer",
+          "http": 200
+        }
+      ],
+      "webAndSwagger": "Pass",
+      "localCredentialMatchesRuntime": true,
+      "oldDataDirectoryRetained": true,
+      "newPasswordGenerated": true,
+      "endedAt": "2026-12-10T12:24:22.188Z"
+    }
+  ]
+}

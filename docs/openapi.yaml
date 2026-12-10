@@ -43,11 +43,25 @@ components:
         active_bookings: { type: integer, minimum: 0 }
         created_at: { type: string, format: date-time }
     Booking:
+      description: A booking record in the activity organizer's roster.
       type: object
+      required: [id, event_id, user_id, username, status, created_at, updated_at]
       properties:
         id: { type: string }
         event_id: { type: string }
         user_id: { type: string }
+        username: { type: string }
+        status: { type: string, enum: [ACTIVE, CANCELLED] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    PersonalBooking:
+      description: A booking record in the signed-in user's history.
+      type: object
+      required: [id, event_id, title, status, created_at, updated_at]
+      properties:
+        id: { type: string }
+        event_id: { type: string }
+        title: { type: string }
         status: { type: string, enum: [ACTIVE, CANCELLED] }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
@@ -95,6 +109,15 @@ paths:
         '201': { description: 'User created with ID, username, email, and role' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '413':
+          description: JSON request body exceeds 32 KiB (32,768 bytes).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error:
+                  code: BODY_TOO_LARGE
+                  message: Request body is too large
   /api/auth/login:
     post:
       summary: Log in
@@ -210,7 +233,17 @@ paths:
       description: User only. Lists own ACTIVE and CANCELLED bookings.
       security: [{ bearerAuth: [] }]
       responses:
-        '200': { description: Array of own bookings }
+        '200':
+          description: The user's booking history. The bookings array is empty when the user has no bookings.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [bookings]
+                properties:
+                  bookings:
+                    type: array
+                    items: { $ref: '#/components/schemas/PersonalBooking' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /api/events/{id}/bookings:
@@ -220,7 +253,17 @@ paths:
       description: Owning organizer only. Includes usernames, not emails or passwords.
       security: [{ bearerAuth: [] }]
       responses:
-        '200': { description: Array of event bookings }
+        '200':
+          description: The event's booking roster. The bookings array is empty when the event has no bookings.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [bookings]
+                properties:
+                  bookings:
+                    type: array
+                    items: { $ref: '#/components/schemas/Booking' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }

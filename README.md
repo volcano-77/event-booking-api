@@ -2,6 +2,31 @@
 
 活动预约 API 与测试项目，包含 11 个 REST API、MySQL 三表、Postman/Newman 自动化、SQL 验证及有限并发检查。仓库提供可执行测试资产、脱敏证据、缺陷记录和结果边界。
 
+## 个人实训环境
+
+在项目目录运行 `npm run training`。需要 Node.js、已安装的项目依赖和 MySQL Server 8.0。首次缺少项目依赖时运行 `npm ci --include=dev`。启动器默认查找 Windows 的 MySQL Server 8.0 安装目录，其他位置可通过 `MYSQL_BIN` 指向对应的 `bin` 目录。
+
+| 工具 | 入口 |
+| --- | --- |
+| 业务前端 | http://localhost:3000/ |
+| Swagger | http://localhost:3000/api/docs/ |
+| Postman | 导入 `postman/Event-Booking-API.postman_collection.json` 和启动后生成的 `.runtime/training/training.postman_environment.local.json`，选择 `Event Booking - 个人实训` 环境 |
+| MySQL | 连接 `127.0.0.1:13306` 下的 `event_booking_training`。只读用户为 `training_reader`，密码见 `.runtime/training/mysql-connection.json` |
+
+四个预置账号共用一份本地生成的练习密码。启动后，在 `.runtime/training/training.postman_environment.local.json` 中查看 `userPassword` 的值。
+
+| 角色 | 邮箱 | 初始数据 |
+| --- | --- | --- |
+| 普通用户 A | `user_a@example.test` | 可从空预约记录开始 |
+| 普通用户 B | `user_b@example.test` | 已预约「周末志愿者说明会」 |
+| 主办方 A | `organizer_a@example.test` | 拥有容量为 1 的「接口测试工作坊」 |
+| 主办方 B | `organizer_b@example.test` | 拥有「周末志愿者说明会」 |
+
+- **停止**：在启动终端按 `Ctrl+C`。再次执行 `npm run training` 会继续使用已有数据。
+- **重置**：先停止，再运行 `npm run training:reset`。它会启动一套全新预置数据，旧数据目录保留在 `.runtime/training/`。练习账号和 MySQL 查询使用新生成配置中的密码。
+- 前端、Swagger、Postman 与 MySQL 查询使用同一套数据。用 Postman 运行整个集合会创建额外的用户和活动。
+- 实训入口和 MySQL 均只在本机回环地址监听。端口 `3000` 或 `13306` 已被占用时启动会退出，原服务继续运行。运行文件、连接配置和数据位于 Git 已忽略的 `.runtime/training/` 下。
+
 ## 当前状态
 
 | 层次 | 内容 | 状态 |
@@ -62,7 +87,7 @@ Organizer 发布有限名额的活动，User 浏览、预约、取消；取消�
 | GET | /api/bookings/me | User | 查看自己的 ACTIVE/CANCELLED |
 | GET | /api/events/:id/bookings | 活动所属 Organizer | 查看该活动预约 |
 
-所有受保护接口使用 `Authorization: Bearer <token>`。JWT 验签后从数据库获取当前角色；伪造 role 字段不能变成 Organizer。没有前端、支付、邮件或生产部署功能。
+所有受保护接口使用 `Authorization: Bearer <token>`。JWT 验签后从数据库获取当前角色。个人实训入口在同一地址提供业务前端和这组 API。
 
 ## 数据与容量设计
 

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>活动预约实训</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#events">活动预约实训</a>
+      <nav aria-label="业务导航">
+        <a href="#events" data-nav="events">活动</a>
+        <a href="#mine" data-nav="mine" hidden>我的预约</a>
+        <a href="#organizer" data-nav="organizer" hidden>主办方工作台</a>
+      </nav>
+      <div class="account">
+        <a class="docs-link" href="/api/docs/">Swagger</a>
+        <span id="identity" hidden></span>
+        <button type="button" class="quiet" data-action="register">注册</button>
+        <button type="button" class="primary" data-action="login">登录</button>
+        <button type="button" class="quiet" data-action="logout" hidden>退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="notice" id="notice" role="status" hidden></div>
+    <section id="view" aria-live="polite">
+      <p class="empty">正在加载…</p>
+    </section>
+  </main>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <form id="auth-form">
+      <div class="dialog-heading">
+        <h2 id="auth-title">登录</h2>
+        <button class="quiet" type="button" data-action="dismiss">关闭</button>
+      </div>
+      <label id="username-field" hidden>用户名
+        <input name="username" autocomplete="username" minlength="3" maxlength="50">
+      </label>
+      <label>邮箱
+        <input name="email" type="email" required maxlength="254" autocomplete="email">
+      </label>
+      <label>密码
+        <input name="password" type="password" required minlength="8" maxlength="72" autocomplete="current-password">
+      </label>
+      <p id="auth-feedback" class="form-message" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button id="auth-submit" class="primary" type="submit">登录</button>
+        <button id="auth-switch" type="button" class="quiet" data-action="register">注册普通用户</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="event-dialog" aria-labelledby="event-dialog-title">
+    <form id="event-form">
+      <div class="dialog-heading">
+        <h2 id="event-dialog-title">创建活动</h2>
+        <button class="quiet" type="button" data-action="dismiss">关闭</button>
+      </div>
+      <label>活动名称
+        <input name="title" required maxlength="120">
+      </label>
+      <label>活动说明 <span class="muted">可选</span>
+        <textarea name="description" maxlength="2000" rows="3"></textarea>
+      </label>
+      <label>容量
+        <input name="capacity" type="number" required min="1" max="100000" step="1">
+      </label>
+      <label>开始时间 <span class="muted">按本机时区填写</span>
+        <input name="start_time" type="datetime-local" required step="1">
+      </label>
+      <p id="event-feedback" class="form-message" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button class="primary" type="submit">保存活动</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

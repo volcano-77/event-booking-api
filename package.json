@@ -12,7 +12,9 @@
     "test:api": "node scripts/newman/run.js",
     "test:collection": "node scripts/newman/build-collection.js",
     "test:local": "node scripts/testing/run-local.js",
-    "test:lab": "node scripts/testing/run-local.js --lab"
+    "test:lab": "node scripts/testing/run-local.js --lab",
+    "training": "node scripts/training.js",
+    "training:reset": "node scripts/training.js --reset"
   },
   "engines": {
     "node": ">=20"
